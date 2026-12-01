@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جمع البيانات الضريبية الآلي (DZD) - مشروع 91</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #10b981;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .preview-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary-dark);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card, .kpi { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>نظام جمع البيانات الضريبية الآلي (Project 91)</h1>
+      <p>تجميع الفواتير والمعاملات، حساب الضرائب، وعرض التقارير بالدينار الجزائري (DZD)</p>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">إجمالي المبلغ الصافي (HT)</div>
+        <div class="value" id="kpi-ht">0.00 DZD</div>
+      </div>
+      <div class="kpi">
+        <div class="label">إجمالي الضريبة المحسوبة</div>
+        <div class="value" id="kpi-tax">0.00 DZD</div>
+      </div>
+      <div class="kpi">
+        <div class="label">إجمالي المبلغ المتضمن للرسوم (TTC)</div>
+        <div class="value" id="kpi-ttc">0.00 DZD</div>
+      </div>
+      <div class="kpi">
+        <div class="label">عدد المعاملات المسجلة</div>
+        <div class="value" id="kpi-count">0</div>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>إضافة معاملة / فاتورة جديدة</h2>
+      <form id="tax-form">
+        <div class="grid-form">
+          <div>
+            <label for="tx-date">التاريخ</label>
+            <input type="date" id="tx-date" required />
+          </div>
+          <div>
+            <label for="tx-ref">رقم الوثيقة / الفاتورة</label>
+            <input type="text" id="tx-ref" placeholder="مثال: FAC-2026-01" required />
+          </div>
+          <div>
+            <label for="tx-type">نوع المعاملة</label>
+            <select id="tx-type">
+              <option value="مبيعات">مبيعات</option>
+              <option value="مشتريات">مشتريات</option>
+              <option value="خدمات">خدمات</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-period">الفترة الجبائية</label>
+            <select id="tx-period">
+              <option value="شهري">تصريح شهري</option>
+              <option value="فصلي">تصريح فصلي</option>
+              <option value="سنوي">تصريح سنوي</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-ht">المبلغ الصافي (HT - DZD)</label>
+            <input type="number" id="tx-ht" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+          <div>
+            <label for="tx-rate">نسبة الضريبة (%)</label>
+            <select id="tx-rate">
+              <option value="19">19%</option>
+              <option value="9">9%</option>
+              <option value="0">0% (معفى)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <div>الضريبة المحسوبة: <strong id="prev-tax">0.00 DZD</strong></div>
+          <div>المبلغ الإجمالي (TTC): <strong id="prev-ttc">0.00 DZD</strong></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">+ حفظ المعاملة</button>
+          <button type="button" class="btn-success" id="btn-export">تصدير CSV للتصريح</button>
+          <button type="button" class="btn-secondary" onclick="window.print()">طباعة التقرير</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar no-print">
+        <h2>سجل البيانات الجبائية المجمعة</h2>
+        <select id="filter-period" style="max-width: 200px;">
+          <option value="ALL">كل الفترات</option>
+          <option value="شهري">تصريح شهري</option>
+          <option value="فصلي">تصريح فصلي</option>
+          <option value="سنوي">تصريح سنوي</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المرجع</th>
+              <th>النوع</th>
+              <th>الفترة</th>
+              <th>المبلغ الصافي (HT)</th>
+              <th>النسبة</th>
+              <th>الضريبة</th>
+              <th>الإجمالي (TTC)</th>
+              <th class="no-print">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dzd_tax_project_91_data";
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const form = document.getElementById("tax-form");
+    const htInput = document.getElementById("tx-ht");
+    const rateInput = document.getElementById("tx-rate");
+    const prevTax = document.getElementById("prev-tax");
+    const prevTtc = document.getElementById("prev-ttc");
+    const tbody = document.getElementById("tx-body");
+    const filterPeriod = document.getElementById("filter-period");
+
+    document.getElementById("tx-date").valueAsDate = new Date();
+
+    function formatDZD(num) {
+      return Number(num || 0).toLocaleString("fr-DZ", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " DZD";
+    }
+
+    function updatePreview() {
+      const ht = parseFloat(htInput.value) || 0;
+      const rate = parseFloat(rateInput.value) || 0;
+      const tax = (ht * rate) / 100;
+      const ttc = ht + tax;
+      prevTax.textContent = formatDZD(tax);
+      prevTtc.textContent = formatDZD(ttc);
+    }
+
+    htInput.addEventListener("input", updatePreview);
+    rateInput.addEventListener("change", updatePreview);
+
+    function render() {
+      const selectedPeriod = filterPeriod.value;
+      const filtered = selectedPeriod === "ALL"
+        ? records
+        : records.filter(r => r.period === selectedPeriod);
+
+      let sumHt = 0, sumTax = 0, sumTtc = 0;
+
+      tbody.innerHTML = "";
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;">لا توجد معاملات مسجلة بعد.</td></tr>`;
+      } else {
+        filtered.forEach((item) => {
+          sumHt += item.ht;
+          sumTax += item.tax;
+          sumTtc += item.ttc;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item.date}</td>
+            <td>${item.ref}</td>
+            <td>${item.type}</td>
+            <td>${item.period}</td>
+            <td>${formatDZD(item.ht)}</td>
+            <td>${item.rate}%</td>
+            <td>${formatDZD(item.tax)}</td>
+            <td><strong>${formatDZD(item.ttc)}</strong></td>
+            <td class="no-print"><button class="btn-danger" onclick="deleteItem('${item.id}')">حذف</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("kpi-ht").textContent = formatDZD(sumHt);
+      document.getElementById("kpi-tax").textContent = formatDZD(sumTax);
+      document.getElementById("kpi-ttc").textContent = formatDZD(sumTtc);
+      document.getElementById("kpi-count").textContent = filtered.length;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ht = parseFloat(htInput.value);
+      const rate = parseFloat(rateInput.value);
+      if (isNaN(ht) || ht < 0) return;
+
+      const tax = (ht * rate) / 100;
+      const ttc = ht + tax;
+
+      records.unshift({
+        id: Date.now().toString(),
+        date: document.getElementById("tx-date").value,
+        ref: document.getElementById("tx-ref").value.trim(),
+        type: document.getElementById("tx-type").value,
+        period: document.getElementById("tx-period").value,
+        ht,
+        rate,
+        tax,
+        ttc
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      form.reset();
+      document.getElementById("tx-date").valueAsDate = new Date();
+      updatePreview();
+      render();
+    });
+
+    window.deleteItem = function(id) {
+      records = records.filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      render();
+    };
+
+    filterPeriod.addEventListener("change", render);
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const headers = ["Date", "Reference", "Type", "Period", "HT_DZD", "Rate_Percent", "Tax_DZD", "TTC_DZD"];
+      const rows = records.map(r => [r.date, r.ref, r.type, r.period, r.ht.toFixed(2), r.rate, r.tax.toFixed(2), r.ttc.toFixed(2)]);
+      const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tax_data_project_91_dzd.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    updatePreview();
+    render();
+  </script>
+</body>
+</html>
